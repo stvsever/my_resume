@@ -227,13 +227,15 @@ main { position: relative; z-index: 2; }
 .t-body h3 { font-size: clamp(1.08rem, 2.4vw, 1.3rem); font-weight: 700; letter-spacing: -.01em; line-height: 1.25; }
 .t-org { font-size: 13.5px; color: var(--blue); margin-top: 5px; font-weight: 500; }
 .t-desc { margin-top: 10px; color: var(--ink-soft); font-size: 15px; max-width: 64ch; }
+.t-skills { display: flex; align-items: baseline; gap: 9px; max-width: 72ch; margin-top: 9px; color: var(--ink-mute); font-size: 12.25px; line-height: 1.5; }
+.t-skills strong { flex: none; font-family: var(--mono); font-size: 9.5px; font-weight: 600; letter-spacing: .85px; text-transform: uppercase; color: var(--cyan); }
 .t-projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; max-width: 720px; margin-top: 16px; }
 .t-project { min-width: 0; padding: 11px 12px 12px; border: 1px solid rgba(126, 158, 214, .14); border-radius: 10px; background: rgba(8, 13, 25, .48); transition: border-color .3s ease, background .3s ease, transform .3s var(--ease); }
 .t-project:hover { transform: translateY(-2px); border-color: rgba(59, 231, 255, .32); background: rgba(12, 20, 35, .7); }
 .t-project h4 { color: var(--ink); font-size: 12.5px; line-height: 1.35; letter-spacing: -.005em; }
 .t-project p { margin-top: 6px; color: var(--ink-mute); font-size: 11.75px; line-height: 1.55; }
 @media (max-width: 900px) { .t-projects { grid-template-columns: 1fr; max-width: 64ch; } }
-@media (max-width: 720px) { .t-item { grid-template-columns: 1fr; gap: 4px; padding-left: 30px; } .t-item time { padding-top: 0; margin-bottom: 4px; } .t-dot { top: 5px; } }
+@media (max-width: 720px) { .t-item { grid-template-columns: 1fr; gap: 4px; padding-left: 30px; } .t-item time { padding-top: 0; margin-bottom: 4px; } .t-dot { top: 5px; } .t-skills { align-items: flex-start; } }
 
 /* shared repo link */
 .repo-link { display: flex; align-items: center; gap: 9px; margin-top: 16px; padding-top: 15px; border-top: 1px solid var(--line-soft); font-family: var(--mono); font-size: 12px; color: var(--ink-mute); transition: color .25s; }
