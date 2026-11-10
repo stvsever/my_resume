@@ -720,17 +720,18 @@ const PAPERS = [
     summary: "Emotion-conditioned cognitive-bias mapping across 239 emotions and 200 bias dimensions.",
     tags: ["Cognitive bias", "Emotion", "Cybersecurity"],
     repo: "https://github.com/stvsever/research_paper_on_cognitive_biases_across_emotional_states_cyberrelevant", img: "assets/papers/cognitive_bias.png" },
-  { short: "Hedonic bias", year: 2026, kind: "Computational meta-analysis", cat: "health",
-    title: "Hedonic Bias in the Conceptualisation of Patient Progress in Well-Being",
-    summary: "Computational meta-analysis of clinical scales, embeddings, and Western mental-healthcare assessment.",
-    tags: ["Well-being", "Scale development", "Embeddings"],
-    repo: "https://github.com/stvsever/research_paper_on_eudaimonia_in_healthcare", img: "assets/papers/eudaimonia.png" },
+  { short: "SKEPP article", year: 2025, kind: "SKEPP Magazine article", cat: "cyber",
+    title: "Epistemic Black Holes: Unfalsifiable Reasoning & Cognitive Perseveration",
+    summary: "Published in SKEPP Magazine 2025/04: how unfalsifiable reasoning styles fuel cognitive perseveration and trap thinkers in self-sealing epistemic black holes.",
+    tags: ["Falsifiability", "Perseveration", "Science communication"],
+    repo: "https://skepp.be/kritisch-denken/magazine-2025-04-bronnen", img: "assets/papers/skepp.png" },
   { short: "Maladaptive perseveration", year: 2025, kind: "Experimental study", cat: "cyber",
     title: "Maladaptive Perseveration: Irrefutable Belief Systems & Insightful Reasoning",
     summary: "Experimental psychographic and computational-neuroscience study with PsychoPy, raw data, and R/Python analysis.",
     tags: ["Psychology", "Neuroscience", "Reasoning"],
     repo: "https://github.com/stvsever/research_paper_on_unfalsifiability", img: "assets/papers/unfalsifiability.png" },
 ];
+const LINK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>';
 const CAT_COLOR = { cyber: "var(--violet)", health: "var(--mint)", ai: "var(--cyan)" };
 const GH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.1.66-.2.66-.46v-1.72c-2.68.58-3.24-1.14-3.24-1.14-.44-1.1-1.06-1.4-1.06-1.4-.86-.58.06-.58.06-.58.96.08 1.46.98 1.46.98.84 1.46 2.22 1.04 2.76.8.08-.62.32-1.04.58-1.28-2.14-.24-4.4-1.08-4.4-4.76 0-1.06.38-1.92.98-2.6-.1-.24-.42-1.24.1-2.56 0 0 .8-.26 2.62.98A9 9 0 0 1 12 5.46c.82 0 1.64.1 2.42.32 1.82-1.24 2.62-.98 2.62-.98.52 1.32.2 2.32.1 2.56.62.68.98 1.54.98 2.6 0 3.7-2.26 4.52-4.42 4.76.34.3.66.9.66 1.82v2.7c0 .26.18.56.68.46A9.5 9.5 0 0 0 12 2.5Z"/></svg>';
 
@@ -754,7 +755,9 @@ function setupRadar() {
     blipsWrap.appendChild(btn);
     return btn;
   });
-  const repoLabel = (url) => url.replace("https://github.com/stvsever/", "");
+  const repoPath = (url) => url.startsWith("https://github.com/stvsever/")
+    ? `${GH_SVG}<span class="repo-path">github.com/stvsever/<b>${url.replace("https://github.com/stvsever/", "")}</b>`
+    : `${LINK_SVG}<span class="repo-path">${url.replace(/^https:\/\/(.*\/)([^/]+)$/, "$1<b>$2</b>")}`;
   function select(i) {
     const p = PAPERS[i];
     blips.forEach((b, k) => b.classList.toggle("is-active", k === i));
@@ -765,7 +768,7 @@ function setupRadar() {
         <p>${p.summary}</p>
         <div class="detail-fig"><img alt="" decoding="async"></div>
         <div class="detail-tags">${p.tags.map((t) => `<span>${t}</span>`).join("")}</div>
-        <a class="repo-link" href="${p.repo}" target="_blank" rel="noreferrer">${GH_SVG}<span class="repo-path">github.com/stvsever/<b>${repoLabel(p.repo)}</b></span><svg class="repo-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+        <a class="repo-link" href="${p.repo}" target="_blank" rel="noreferrer">${repoPath(p.repo)}</span><svg class="repo-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
       </div>`;
     const img = detail.querySelector(".detail-fig img");
     img.addEventListener("load", () => img.classList.add("loaded"));
