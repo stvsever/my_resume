@@ -50,14 +50,16 @@ function setupNav() {
   const nav = document.querySelector("[data-nav]");
   const progress = document.querySelector("[data-progress]");
   const links = [...document.querySelectorAll("[data-navlink]")];
-  let lastY = window.scrollY;
+  let lastY = window.scrollY, jumpUntil = 0;
   function onScroll() {
     const y = window.scrollY, docH = document.documentElement.scrollHeight - window.innerHeight;
     if (progress) progress.style.width = (docH > 0 ? (y / docH) * 100 : 0) + "%";
-    if (nav) { nav.classList.toggle("is-scrolled", y > 20); if (y > lastY && y > 200) nav.classList.add("is-hidden"); else nav.classList.remove("is-hidden"); }
+    if (nav) { nav.classList.toggle("is-scrolled", y > 20); if (y > lastY && y > 200 && performance.now() > jumpUntil) nav.classList.add("is-hidden"); else nav.classList.remove("is-hidden"); }
     lastY = y;
   }
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  links.forEach((l) => l.addEventListener("click", () => { jumpUntil = performance.now() + 5000; })); /* keep the menu in place while the page travels to a section */
+  ["wheel", "touchmove", "keydown"].forEach((t) => window.addEventListener(t, () => { jumpUntil = 0; }, { passive: true }));
   const sections = links.map((l) => document.querySelector(l.getAttribute("href"))).filter(Boolean);
   if (sections.length) {
     const obs = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) links.forEach((l) => {

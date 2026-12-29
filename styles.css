@@ -56,7 +56,7 @@
   --sans: "Inter", system-ui, -apple-system, sans-serif;
   --display: "Space Grotesk", "Inter", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, monospace;
-  --maxw: 1180px;
+  --block-top: clamp(52px, 8.5vh, 96px); --maxw: 1180px;
   --gutter: clamp(20px, 5vw, 64px);
 }
 
@@ -210,7 +210,7 @@ main { position: relative; z-index: 2; }
 }
 
 /* ---- sections ---- */
-.block { position: relative; max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 0 auto; padding: clamp(52px, 8.5vh, 96px) var(--gutter); }
+.block { position: relative; max-width: calc(var(--maxw) + 2 * var(--gutter)); margin: 0 auto; padding: var(--block-top) var(--gutter); scroll-margin-top: calc(26px - var(--block-top)); } /* a menu click puts the heading 26px under the menu */
 .block h2 { margin-bottom: clamp(20px, 3vh, 32px); font: 700 clamp(1.75rem, 3.6vw, 2.6rem)/1.1 var(--display); letter-spacing: -.02em; }
 .block h3 { font-size: 17px; font-weight: 650; line-height: 1.35; }
 .org { color: var(--org); font-size: 14px; }
@@ -278,9 +278,9 @@ main { position: relative; z-index: 2; }
 .repo-link:hover, .repo-link:hover b { color: var(--cyan); }
 
 .papers { list-style: none; margin-top: 44px; }
-.papers li { display: grid; grid-template-columns: 62px 1fr auto; gap: 0 18px; align-items: baseline; padding: 11px 0 12px; border-top: 1px solid var(--line); }
-.papers h3 { font-size: 15px; font-weight: 500; line-height: 1.45; }
-.papers button { border: 0; background: none; color: var(--ink-soft); font: inherit; text-align: left; cursor: pointer; transition: color .25s; }
+.papers li { display: grid; grid-template-columns: 62px 1fr auto; gap: 0 18px; align-items: start; padding: 11px 0 12px; line-height: 22px; border-top: 1px solid var(--line); }
+.papers h3 { font-size: 15px; font-weight: 500; line-height: inherit; text-wrap: pretty; }
+.papers button { display: block; width: 100%; padding: 0; margin: 0; border: 0; background: none; line-height: inherit; color: var(--ink-soft); font: inherit; text-align: left; cursor: pointer; transition: color .25s; }
 .papers button:hover, .papers li.is-active button { color: var(--ink); }
 .papers li.is-active h3 { font-weight: 650; }
 .papers p { grid-column: 2; color: var(--ink-soft); font-size: 14px; }
