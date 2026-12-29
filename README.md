@@ -1,15 +1,17 @@
-# Résumé site of Stijn Van Severen
+# Website of Stijn Van Severen
 
-Live: https://stvsever.github.io/my_resume/
+Live at https://stvsever.github.io/my_resume/
 
-The page opens with a blind spot test: look at the cross and my portrait disappears, because the brain fills the gap. Below it is a list of projects that ranks itself by watching how long you look at each one. It says so, explains every position and lets you take over or switch the measuring off. All of that happens in the browser tab and nothing is stored or sent.
+Plain HTML, CSS and JavaScript, without a build step or library.
 
-| File | What |
+| File | What it does |
 | --- | --- |
-| `index.html` | All text, in the order I chose. Readable without JavaScript |
-| `style.css` | Grey is half the luminance of the screen, the usual background in vision experiments. Red means up, blue means down |
-| `page.js` | Blind spot, ranking, figures, timeline. No libraries |
-| `data.js` | Data behind two figures, taken from my public repositories |
-| `files/` | CV as PDF, English and Dutch |
+| `index.html` | All text, plus the structured data for search engines |
+| `style.css` | Layout and colours |
+| `field.js` | The brain behind the page (WebGL). Regions follow the Schaefer 2018 atlas and the seven networks of Yeo 2011 |
+| `page.js` | Tabs, project map and navigation |
+| `figures.js`, `data.js` | One interactive figure per project, and its data |
+| `llms.txt`, `sitemap.xml` | The same content as plain text for AI assistants, and the list of pages for search engines |
+| `files/` | Resume in English and Dutch |
 
-No build step, no requests to other sites. To run it: `python3 -m http.server` in this folder.
+When a project or job changes, edit `index.html` and `llms.txt`, and the date in both `index.html` (`dateModified`) and `sitemap.xml`.
