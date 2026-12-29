@@ -81,19 +81,13 @@ function setupReveal() {
 function setupMatrix() {
   const tabs = [...document.querySelectorAll(".m-tab")];
   const panels = [...document.querySelectorAll(".m-panel")];
-  const indicator = document.querySelector("[data-indicator]");
   if (!tabs.length) return;
-  function moveIndicator(tab) { if (indicator) { indicator.style.width = tab.offsetWidth + "px"; indicator.style.transform = `translateX(${tab.offsetLeft - 6}px)`; } }
   function activate(tab) {
     tabs.forEach((t) => { const on = t === tab; t.classList.toggle("is-active", on); t.setAttribute("aria-selected", String(on)); });
     const key = tab.dataset.profile;
     panels.forEach((p) => { const on = p.dataset.panel === key; p.hidden = !on; p.classList.toggle("is-active", on); });
-    moveIndicator(tab);
   }
   tabs.forEach((tab) => tab.addEventListener("click", () => { activate(tab); const r = tab.getBoundingClientRect(); BrainField && BrainField.ignite(r.left + r.width / 2, r.top + r.height / 2); }));
-  const initial = tabs.find((t) => t.classList.contains("is-active")) || tabs[0];
-  requestAnimationFrame(() => moveIndicator(initial));
-  window.addEventListener("resize", () => { const a = tabs.find((t) => t.classList.contains("is-active")); if (a) moveIndicator(a); });
 }
 
 /* =========================================================
@@ -101,34 +95,26 @@ function setupMatrix() {
    ========================================================= */
 const PAPERS = [
   {
+    "short": "Cognitive bias grid",
+    "year": 2026,
+    "kind": "Bias mapping",
+    "cat": "cyber",
+    "title": "Cognitive Bias Vulnerability Across Emotional States in Cyber-Relevant Decision Contexts",
+    "summary": "How 239 emotional states shift 258 biases, rated by five language models and compared with a meta-analysis of human experiments.",
+    "repo": "https://github.com/stvsever/research_paper_on_cognitive_biases_across_emotional_states_cyberrelevant",
+    "img": "assets/papers/cognitive_bias.webp",
+    "with": "Salvatore Lo Bue and Tijl De Bie"
+  },
+  {
     "short": "Cyber-manipulation",
     "year": 2026,
     "kind": "Multi-agent simulation",
     "cat": "cyber",
     "title": "Inter-individual Differences in Susceptibility to Cyber-manipulation of Political Opinions",
     "summary": "Ontology-based simulation of how political opinions shift under manipulation, for individuals and within an exposure network.",
-    "tags": [
-      "Cyberpsychology",
-      "Opinion dynamics",
-      "Ontology"
-    ],
     "repo": "https://github.com/stvsever/research_paper_on_cybermanipulation_susceptibility",
-    "img": "assets/papers/susceptibility.webp"
-  },
-  {
-    "short": "Fibromyalgia EMA",
-    "year": 2026,
-    "kind": "EMA network analysis",
-    "cat": "health",
-    "title": "“Walk on”: A Health Psychology Perspective on Physical Activity in Fibromyalgia",
-    "summary": "Temporal network analysis of 1,474 diary assessments combined with wrist-worn accelerometer data.",
-    "tags": [
-      "EMA",
-      "Fibromyalgia",
-      "mlVAR"
-    ],
-    "repo": "https://github.com/stvsever/research_paper_on_physical_activity_in_fibromyalgia_patients",
-    "img": "assets/papers/fibromyalgia.webp"
+    "img": "assets/papers/susceptibility.webp",
+    "with": "Thomas De Schryver and Mira Ostyn"
   },
   {
     "short": "PHOENIX Engine",
@@ -137,13 +123,9 @@ const PAPERS = [
     "cat": "ai",
     "title": "Toward Next-Generation Mental Health Applications: an Adaptive Approach to Idiographic Modelling by Leveraging Ontology-Based Agentic AI",
     "summary": "Agents that model one person at a time and design a matching intervention.",
-    "tags": [
-      "AI agent",
-      "Mental health",
-      "Ontology"
-    ],
     "repo": "https://github.com/stvsever/ThesisMaster",
-    "img": "assets/papers/phoenix.webp"
+    "img": "assets/papers/phoenix.webp",
+    "with": ""
   },
   {
     "short": "COMPASS Engine",
@@ -152,28 +134,20 @@ const PAPERS = [
     "cat": "ai",
     "title": "Leveraging Pre-Trained Knowledge of Large Language Models: Toward a Scalable Multi-Modal Approach for Deep Phenotypic Prediction of Neuropsychiatric Disorders",
     "summary": "Six agents that predict disorders from brain and health data and check each other.",
-    "tags": [
-      "Predictive AI",
-      "Neuroimaging",
-      "Multi-agent"
-    ],
     "repo": "https://github.com/stvsever/COMPASS-Engine",
-    "img": "assets/papers/compass.webp"
+    "img": "assets/papers/compass.webp",
+    "with": "Jesús M. Cortés and Ibai Díez"
   },
   {
-    "short": "Cognitive bias grid",
+    "short": "Fibromyalgia EMA",
     "year": 2026,
-    "kind": "Bias mapping",
-    "cat": "cyber",
-    "title": "Cognitive Bias Vulnerability Across Emotional States in Cyber-Relevant Decision Contexts",
-    "summary": "How 239 emotional states shift 258 biases, rated by five language models and compared with a meta-analysis of human experiments.",
-    "tags": [
-      "Cognitive bias",
-      "Emotion",
-      "Cybersecurity"
-    ],
-    "repo": "https://github.com/stvsever/research_paper_on_cognitive_biases_across_emotional_states_cyberrelevant",
-    "img": "assets/papers/cognitive_bias.webp"
+    "kind": "EMA network analysis",
+    "cat": "health",
+    "title": "“Walk on”: A Health Psychology Perspective on Physical Activity in Fibromyalgia",
+    "summary": "Temporal network analysis of 1,474 diary assessments combined with wrist-worn accelerometer data.",
+    "repo": "https://github.com/stvsever/research_paper_on_physical_activity_in_fibromyalgia_patients",
+    "img": "assets/papers/fibromyalgia.webp",
+    "with": "Annick De Paepe, Delfien Van Dyck and Geert Crombez"
   },
   {
     "short": "SKEPP article",
@@ -182,13 +156,9 @@ const PAPERS = [
     "cat": "cyber",
     "title": "Epistemic Black Holes: How Unfalsifiable Reasoning Fuels Cognitive Perseveration",
     "summary": "On reasoning styles that cannot be refuted, and how they keep people stuck. In Dutch.",
-    "tags": [
-      "Falsifiability",
-      "Perseveration",
-      "Science communication"
-    ],
     "repo": "https://skepp.be/kritisch-denken/magazine-2025-04-bronnen",
-    "img": "assets/papers/skepp.webp"
+    "img": "assets/papers/skepp.webp",
+    "with": ""
   },
   {
     "short": "Maladaptive perseveration",
@@ -197,13 +167,9 @@ const PAPERS = [
     "cat": "cyber",
     "title": "A New Perspective on Maladaptive Perseveration: the Impact of Unfalsifiable Belief Systems on Insightful Reasoning",
     "summary": "An experiment with 60 participants on arguing from irrefutable positions and solving insight problems afterwards.",
-    "tags": [
-      "Psychology",
-      "Neuroscience",
-      "Reasoning"
-    ],
     "repo": "https://github.com/stvsever/research_paper_on_unfalsifiability",
-    "img": "assets/papers/unfalsifiability.webp"
+    "img": "assets/papers/unfalsifiability.webp",
+    "with": "Marc Brysbaert"
   }
 ];
 const LINK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>';
@@ -240,11 +206,9 @@ function setupRadar() {
     rows.forEach((b, k) => b.classList.toggle("is-active", k === i));
     detail.innerHTML =
       `<div class="detail-card" style="--bc:${CAT_COLOR[p.cat]}">
-        <div class="detail-top"><span class="detail-year">${p.year}</span><span class="detail-kind">${p.kind}</span></div>
         <h3>${p.title}</h3>
-        <p>${p.summary}</p>
+        <p>${p.summary}${p.with ? ` With ${p.with}.` : ""}</p>
         <div class="detail-fig"><img alt="Title page" decoding="async"></div>
-        <div class="detail-tags">${p.tags.map((t) => `<span>${t}</span>`).join("")}</div>
         <a class="repo-link" href="${p.repo}" target="_blank" rel="noreferrer">${repoPath(p.repo)}</span><svg class="repo-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
       </div>`;
     const img = detail.querySelector(".detail-fig img");
@@ -254,21 +218,6 @@ function setupRadar() {
   }
   rows.forEach((row, i) => row.addEventListener("click", () => { select(i); document.querySelector(".radar-shell").scrollIntoView({ block: "center" }); }));
   select(0);
-}
-
-/* =========================================================
-   PROJECTS
-   ========================================================= */
-function setupProjects() {
-  const tabs = [...document.querySelectorAll(".cap-tab")];
-  const panels = [...document.querySelectorAll(".cap-panel")];
-  if (!tabs.length) return;
-  tabs.forEach((tab) => tab.addEventListener("click", () => {
-    const key = tab.dataset.cap;
-    tabs.forEach((t) => { const on = t === tab; t.classList.toggle("is-active", on); t.setAttribute("aria-selected", String(on)); });
-    panels.forEach((p) => { const on = p.dataset.capPanel === key; p.hidden = !on; p.classList.toggle("is-active", on); });
-    const r = tab.getBoundingClientRect(); BrainField && BrainField.ignite(r.left + r.width / 2, r.top + r.height / 2);
-  }));
 }
 
 /* =========================================================
@@ -313,7 +262,6 @@ function init() {
   setupReveal();
   setupMatrix();
   setupRadar();
-  setupProjects();
   setupContact();
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

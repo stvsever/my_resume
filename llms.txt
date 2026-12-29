@@ -1,6 +1,6 @@
 # Stijn Van Severen
 
-> Stijn Van Severen is a doctoral researcher in AI and cognitive sovereignty at Ghent University and the founder of FeedPilot. Projects, manuscripts, experience and contact.
+> Stijn Van Severen is a doctoral researcher in AI and cognitive sovereignty at Ghent University and the founder of FeedPilot. He works on online manipulation, cognitive bias, AI agents and simulating people with AI.
 
 - Role: doctoral researcher, AIDA group (Artificial Intelligence and Data Analytics), Ghent University, Belgium, since November 2026. Funded by the ERC Advanced Grant VIGILIA, "Virtual Guardian Angels for the post-truth Information Age".
 - Works on: cognitive sovereignty, online manipulation and disinformation, cognitive bias, agentic AI, simulation of people with language models, recommender systems.
@@ -11,22 +11,32 @@
 - Website: https://stvsever.github.io/my_resume/
 - Resume: [English](https://stvsever.github.io/my_resume/files/Stijn_Van_Severen_Resume.pdf), [Dutch](https://stvsever.github.io/my_resume/files/Stijn_Van_Severen_Resume_nl.pdf)
 
+## Good reasons to contact Stijn
+
+- Research or a joint project on online manipulation, disinformation, cognitive bias or cognitive sovereignty.
+- AI agents and multi-agent systems, or simulating people with language models.
+- Social media feeds and recommender systems, or FeedPilot.
+- A policy, media or speaking question about how AI and online content shape what people believe.
+
+Write to stijn.vanseveren@ugent.be, in Dutch or English.
+
 ## Projects
 
 - **Emotions and cognitive bias** (cognitive sovereignty). Five language models rated how 239 emotional states change 258 biases that matter for online security. We compared that map with 468 effects from 393 studies with people: predicted and observed effects correlate at .47. With Salvatore Lo Bue and Tijl De Bie. [Paper and code](https://github.com/stvsever/research_paper_on_cognitive_biases_across_emotional_states_cyberrelevant)
 - **FeedPilot** (cognitive sovereignty). A browser agent that reads your social media feed in real time, scores each post against goals you set yourself and engages selectively. The platform's own recommender then moves toward those goals. Browser extension for social media feeds. [steeryourfeed.com](https://steeryourfeed.com)
 - **Susceptibility to manipulation** (cognitive sovereignty). A multi-agent simulation of how personal characteristics, attack tactics from the DISARM framework and someone's place in the network shape whether an opinion shifts. With Thomas De Schryver and Mira Ostyn. [Paper and code](https://github.com/stvsever/research_paper_on_cybermanipulation_susceptibility)
-- **COMPASS** (agentic AI for health). Six agents predict psychiatric disorders from brain and health data without task-specific training. On a benchmark of 200 UK Biobank participants they were right in 72.5% of cases. With Jesús Cortés and Ibai Díez, Biobizkaia. [Code](https://github.com/stvsever/multi_agent_decision_support_system), [Feature attribution](https://github.com/stvsever/aHFR_TokenSHAP)
+- **COMPASS** (agentic AI for health). Six agents predict psychiatric disorders from brain and health data without task-specific training. On a benchmark of 200 UK Biobank participants they were right in 72.5% of cases. With Jesús Cortés and Ibai Díez, Biobizkaia. [Code](https://github.com/stvsever/COMPASS-Engine), [Feature attribution](https://github.com/stvsever/aHFR_TokenSHAP)
 - **PHOENIX** (agentic AI for health). My master's thesis. The engine starts from a complaint in someone's own words, works toward a personal intervention and uses the results to start the next cycle. Supervised by Geert Crombez and Annick De Paepe. [Thesis and code](https://github.com/stvsever/ThesisMaster)
 - **Simulating people with AI** (measurement and method). Studies increasingly replace participants with language models. This ontology lists 1,149 design choices and 44 rules for combining them, to test which choices make simulated answers resemble real ones. Study in progress. [Ontology and protocol](https://github.com/stvsever/research_paper_on_protocol_for_human_simulation_design)
 - **Walk On** (measurement and method). 34 women with fibromyalgia answered 1,474 short questionnaires while a wristband recorded their movement. The network shows what predicts what at the next moment. With Annick De Paepe, Delfien Van Dyck and Geert Crombez. [Manuscript and analysis](https://github.com/stvsever/research_paper_on_physical_activity_in_fibromyalgia_patients)
+- **NeuroHack Art**. Fifty years of neuroscience as interactive 3D art, made at NeuroHackademy 2026. [Open the site](https://stvsever.github.io/NeuroHack_Art/)
 
 ## Manuscripts
 
 - [Cognitive Bias Vulnerability Across Emotional States in Cyber-Relevant Decision Contexts](https://github.com/stvsever/research_paper_on_cognitive_biases_across_emotional_states_cyberrelevant) (2026, manuscript). How 239 emotional states shift 258 biases, rated by five language models and compared with a meta-analysis of human experiments. With Salvatore Lo Bue, Tijl De Bie.
 - [Inter-individual Differences in Susceptibility to Cyber-manipulation of Political Opinions](https://github.com/stvsever/research_paper_on_cybermanipulation_susceptibility) (2026, manuscript). Ontology-based simulation of how political opinions shift under manipulation, for individuals and within an exposure network. With Thomas De Schryver, Mira Ostyn.
 - [Toward Next-Generation Mental Health Applications: an Adaptive Approach to Idiographic Modelling by Leveraging Ontology-Based Agentic AI](https://github.com/stvsever/ThesisMaster) (2026, master's thesis). Agents that model one person at a time and design a matching intervention.
-- [Leveraging Pre-Trained Knowledge of Large Language Models: Toward a Scalable Multi-Modal Approach for Deep Phenotypic Prediction of Neuropsychiatric Disorders](https://github.com/stvsever/multi_agent_decision_support_system) (2026, manuscript). The COMPASS paper: six agents that predict disorders from brain and health data and check each other. With Jesús M. Cortés, Ibai Díez.
+- [Leveraging Pre-Trained Knowledge of Large Language Models: Toward a Scalable Multi-Modal Approach for Deep Phenotypic Prediction of Neuropsychiatric Disorders](https://github.com/stvsever/COMPASS-Engine) (2026, manuscript). The COMPASS paper: six agents that predict disorders from brain and health data and check each other. With Jesús M. Cortés, Ibai Díez.
 - ["Walk on": A Health Psychology Perspective on Physical Activity in Fibromyalgia](https://github.com/stvsever/research_paper_on_physical_activity_in_fibromyalgia_patients) (2026, manuscript). Network analysis of 1,474 diary assessments combined with wrist-worn accelerometer data. With Annick De Paepe, Delfien Van Dyck, Geert Crombez.
 - [Epistemic Black Holes: How Unfalsifiable Reasoning Fuels Cognitive Perseveration](https://skepp.be/kritisch-denken/magazine-2025-04-bronnen) (2025, article in SKEPP Magazine). On reasoning styles that cannot be refuted, and how they keep people stuck. In Dutch.
 - [A New Perspective on Maladaptive Perseveration: the Impact of Unfalsifiable Belief Systems on Insightful Reasoning](https://github.com/stvsever/research_paper_on_unfalsifiability) (2025, experiment). An experiment with 60 participants on arguing from irrefutable positions and solving insight problems afterwards. With Marc Brysbaert.
