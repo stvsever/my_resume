@@ -1,4 +1,6 @@
 /* Brain in the background: seven functional networks (Yeo 2011) on the Schaefer 100-parcel atlas.
+   The shape is a real cortical surface: FreeSurfer's fsaverage5, simplified (assets/brain.bin).
+   It is drawn as a faint shaded surface, and the nodes of the network lie on it.
    At rest the brain is grey. Activity starts in one network, travels through it and spreads to the
    networks it is connected to. Hovering or clicking wakes the nearest region.
    The simulation runs in JavaScript, the graphics card draws it (WebGL). */
@@ -8,11 +10,18 @@ const BrainField = (() => {
   const gl = canvas && canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: true, powerPreference: "low-power" });
   if (!gl) return null;
 
-  const GREY = [164, 170, 184];
-  const COL = [
-    [150, 78, 196], [78, 146, 214], [60, 196, 110], [206, 104, 240],
-    [232, 212, 140], [240, 152, 64], [228, 84, 102],
-  ];
+  // one set of colours per theme; surface = tint and strength of the brain itself
+  const THEMES = {
+    dark: {
+      grey: [164, 170, 184], surface: [150, 184, 255], strength: 1.3, lines: 1,
+      nets: [[150, 78, 196], [78, 146, 214], [60, 196, 110], [206, 104, 240], [232, 212, 140], [240, 152, 64], [228, 84, 102]],
+    },
+    light: {
+      grey: [92, 106, 138], surface: [44, 72, 140], strength: 1.12, lines: 1.35,
+      nets: [[122, 42, 170], [24, 104, 186], [18, 142, 66], [168, 48, 208], [178, 138, 14], [212, 108, 8], [206, 38, 66]],
+    },
+  };
+  let GREY = THEMES.dark.grey, COL = THEMES.dark.nets, skin = THEMES.dark;
   // Schaefer2018 100-parcel atlas, 7-network order, FSLMNI152 2mm centroid RAS coordinates.
   // Source: Thomas Yeo Lab / CBIG. RAS is normalised to renderer space: x right, y superior, z anterior.
   // Network ids: 0 Visual, 1 Somatomotor, 2 Dorsal attention, 3 Ventral attention / salience,
@@ -133,7 +142,9 @@ const BrainField = (() => {
   const NET_SPREAD = [.095, .09, .115, .12, .10, .15, .17];
   const REST_BIAS = [.0014, .0012, .0018, .0024, .0016, .0042, .0060];
 
-  let W_ = 0, H = 0, dpr = 1, RAD = 320, cx = 0, cy = 0, builtFor = 0;
+  for (const p of PARCELS) p.y = -p.y; // from here on y points down, like the screen
+
+  let mesh = null, W_ = 0, H = 0, dpr = 1, RAD = 320, cx = 0, cy = 0, builtFor = 0;
   let nodes = [], nodesByNet = [], nodesByParcel = [], edges = [], edgesByNet = [];
   let nodeFlashes = [], pending = [];
   let raf = 0, scrollY = 0, startTime = 0, last = 0, nextSpont = 0;
@@ -141,20 +152,48 @@ const BrainField = (() => {
   const netSeed = Array.from({ length: 7 }, () => []);
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
   const mix = (a, b, t) => a + (b - a) * t;
-  const tiltX = -0.49, tiltZ = 0.075, FOCAL = 2.85;
+  const tiltX = -0.30, tiltZ = 0.05, FOCAL = 2.85;
 
   function nodeCount() {
     const w = window.innerWidth;
     return w < 620 ? 940 : w < 980 ? 1700 : w < 1400 ? 3000 : 4200;
   }
 
-  function inBrain(x, y, z) {
-    const rz = 0.78;
-    const taper = z > 0 ? 1 - 0.30 * (z / rz) : 1 + 0.05 * (z / rz);
-    const rx = 0.55 * taper, ry = 0.50 * (z > 0 ? 1 - 0.12 * (z / rz) : 1);
-    if ((x / rx) ** 2 + (y / ry) ** 2 + (z / rz) ** 2 > 1) return false;
-    if (y > 0.12 && Math.abs(x) < 0.035) return false; // longitudinal fissure groove
-    return true;
+  /* the surface: vertices, triangles and how deep each point lies in a fold */
+  function readMesh(buffer) {
+    const [nv, nf] = new Uint32Array(buffer, 0, 2);
+    const raw = new Int16Array(buffer, 8, nv * 3), faces = new Uint16Array(buffer, 8 + nv * 6, nf * 3);
+    const fold = new Int8Array(buffer, 8 + nv * 6 + nf * 6, nv);
+    const v = new Float32Array(nv * 7), sum = new Float32Array(nf);
+    for (let i = 0; i < nv; i++) {
+      v[i * 7] = raw[i * 3] / 32000; v[i * 7 + 1] = -raw[i * 3 + 1] / 32000; v[i * 7 + 2] = raw[i * 3 + 2] / 32000;
+      v[i * 7 + 6] = fold[i] / 80;
+    }
+    let total = 0;
+    for (let f = 0; f < nf; f++) {
+      const [a, b, c] = [faces[f * 3] * 7, faces[f * 3 + 1] * 7, faces[f * 3 + 2] * 7];
+      const ux = v[b] - v[a], uy = v[b + 1] - v[a + 1], uz = v[b + 2] - v[a + 2];
+      const wx = v[c] - v[a], wy = v[c + 1] - v[a + 1], wz = v[c + 2] - v[a + 2];
+      const nx = uz * wy - uy * wz, ny = ux * wz - uz * wx, nz = uy * wx - ux * wy; // outward, because y was flipped
+      for (const k of [a, b, c]) { v[k + 3] += nx; v[k + 4] += ny; v[k + 5] += nz; }
+      sum[f] = total += Math.hypot(nx, ny, nz);
+    }
+    for (let i = 0; i < nv; i++) {
+      const k = i * 7 + 3, d = Math.hypot(v[k], v[k + 1], v[k + 2]) || 1;
+      v[k] /= d; v[k + 1] /= d; v[k + 2] /= d;
+    }
+    return { v, faces, sum, total };
+  }
+  function pointOnSurface() {
+    const { v, faces, sum, total } = mesh, target = Math.random() * total;
+    let lo = 0, hi = sum.length - 1;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (sum[mid] < target) lo = mid + 1; else hi = mid; }
+    let p = Math.random(), q = Math.random();
+    if (p + q > 1) { p = 1 - p; q = 1 - q; }
+    const [a, b, c] = [faces[lo * 3] * 7, faces[lo * 3 + 1] * 7, faces[lo * 3 + 2] * 7];
+    const at = (k) => v[a + k] * (1 - p - q) + v[b + k] * p + v[c + k] * q, depth = Math.random() * 0.022;
+    const nx = at(3), ny = at(4), nz = at(5);
+    return { x: at(0) - nx * depth, y: at(1) - ny * depth, z: at(2) - nz * depth, nx, ny, nz };
   }
   function assignParcel(x, y, z) {
     let best = Infinity, hit = PARCELS[PARCELS.length - 1];
@@ -167,13 +206,10 @@ const BrainField = (() => {
 
   function build() {
     const count = nodeCount(); builtFor = count;
-    nodes = []; let guard = 0;
-    while (nodes.length < count && guard < count * 50) {
-      guard++;
-      const x = (Math.random() * 2 - 1) * 0.57, y = (Math.random() * 2 - 1) * 0.52, z = (Math.random() * 2 - 1) * 0.80;
-      if (!inBrain(x, y, z)) continue;
-      const p = assignParcel(x, y, z);
-      nodes.push({ id: nodes.length, x, y, z, net: p.net, parcel: p.parcel, hemi: x < 0 ? -1 : 1, size: 0.15 + Math.random() * 0.32, act: 0, sx: 0, sy: 0, depth: 0, scale: 1 });
+    nodes = [];
+    while (nodes.length < count) {
+      const { x, y, z, nx, ny, nz } = pointOnSurface(), p = assignParcel(x, y, z);
+      nodes.push({ id: nodes.length, x, y, z, nx, ny, nz, face: 1, net: p.net, parcel: p.parcel, hemi: x < 0 ? -1 : 1, size: 0.22 + Math.random() * 0.40, act: 0, sx: 0, sy: 0, depth: 0, scale: 1 });
     }
     nodesByNet = Array.from({ length: 7 }, () => []);
     nodesByParcel = Array.from({ length: PARCELS.length }, () => []);
@@ -269,15 +305,16 @@ const BrainField = (() => {
     W_ = window.innerWidth; H = window.innerHeight;
     canvas.width = Math.floor(W_ * dpr); canvas.height = Math.floor(H * dpr);
     gl.viewport(0, 0, canvas.width, canvas.height);
-    RAD = Math.min(W_, H) * (W_ < 760 ? 0.72 : 0.82);
-    cx = W_ * 0.5; cy = H * 0.47;
+    RAD = Math.min(W_ * 0.62, H * 0.80);
+    cx = W_ * 0.5; cy = H * 0.52;
     if (nodeCount() !== builtFor) { nodeFlashes = []; pending = []; build(); allocate(); }
   }
 
   /* projection: the angles are the same for every point, so compute them once per frame */
   let cosY = 1, sinY = 0;
   const cosT = Math.cos(tiltX), sinT = Math.sin(tiltX), cosZ = Math.cos(tiltZ), sinZ = Math.sin(tiltZ);
-  function turn(t) { cosY = Math.cos(t * 0.000148); sinY = Math.sin(t * 0.000148); }
+  // sways around the side view, where a brain is easiest to recognise
+  function turn(t) { const a = 1.18 + 0.50 * Math.sin(t * 0.00016 - 0.4); cosY = Math.cos(a); sinY = Math.sin(a); }
   function place(p, out) {
     const x1 = p.x * cosY + p.z * sinY, z1 = -p.x * sinY + p.z * cosY;
     const y2 = p.y * cosT - z1 * sinT, z2 = p.y * sinT + z1 * cosT;
@@ -288,6 +325,8 @@ const BrainField = (() => {
     return out;
   }
   const fogOf = (depth) => 0.35 + 0.65 * clamp((depth + 0.7) / 1.4, 0, 1);
+  // nodes on the far side stay faint, so that the near side keeps its shape
+  function facing(n) { const z1 = -n.nx * sinY + n.nz * cosY; return 0.16 + 0.84 * clamp((n.ny * sinT + z1 * cosT) * 2.2 + 0.45, 0, 1); }
 
   /* activation */
   function addNodeFlashes(net, pt, amt, strength, delay = 0) {
@@ -305,7 +344,6 @@ const BrainField = (() => {
     const sourceId = pt.id != null ? pt.id : local[0]?.[1];
     if (sourceId != null) local.unshift([0, sourceId]);
     const amount = Math.max(amt, Math.round((net === 6 ? 46 : net === 5 ? 36 : net === 3 ? 30 : 22) * clamp(strength, 0.35, 1.3)));
-    const c = COL[net];
     for (let i = 0; i < amount; i++) {
       const pick = local.length ? local[Math.min(local.length - 1, (Math.random() ** 1.7 * local.length) | 0)] : [0, pool[(Math.random() * pool.length) | 0]];
       const d = Math.sqrt(pick[0] || 0);
@@ -314,8 +352,7 @@ const BrainField = (() => {
         t: -(delay + Math.min(0.34, d * (net === 6 ? 1.05 : 0.9)) + Math.random() * 0.16),
         v: 0.046 + Math.random() * 0.034,
         r: 0.85 + Math.random() * 1.55,
-        phase: Math.random() * 6.2832,
-        c
+        phase: Math.random() * 6.2832
       });
     }
     if (nodeFlashes.length > 940) nodeFlashes.splice(0, nodeFlashes.length - 940);
@@ -436,43 +473,70 @@ const BrainField = (() => {
   const lines = program(HEAD + `attribute vec2 pos; attribute vec4 col; uniform vec2 view;
     void main() { gl_Position = vec4(pos.x / view.x * 2. - 1., 1. - pos.y / view.y * 2., 0., 1.); c = col; s = pos; }`,
     HEAD + "uniform float fade; void main() { float a = c.a * fade; gl_FragColor = vec4(c.rgb * a, a); }");
+  const surface = (() => {
+    const vs = `precision mediump float; attribute vec3 pos, nor; attribute float fold; uniform mat3 rot; uniform vec4 at; uniform vec2 view;
+      varying vec3 n; varying float f;
+      void main() { vec3 q = rot * pos; float sc = at.w / (at.w - q.z); vec2 p = at.xy + q.xy * sc * at.z;
+        gl_Position = vec4(p.x / view.x * 2. - 1., 1. - p.y / view.y * 2., -q.z * .5, 1.); n = rot * nor; f = fold; }`;
+    const fs = `precision mediump float; varying vec3 n; varying float f; uniform vec4 tint;
+      void main() { vec3 m = normalize(n); float face = clamp(m.z, 0., 1.);
+        float edge = pow(1. - face, 1.9) * smoothstep(0., .10, face), crown = 1. - smoothstep(-.8, .25, f), light = .3 + .7 * clamp(dot(m, vec3(-.35, -.62, .70)), 0., 1.);
+        float a = tint.a * (.012 + .30 * edge + .125 * crown * light); gl_FragColor = vec4(tint.rgb * a, a); }`;
+    const p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    const un = (n) => gl.getUniformLocation(p, n), at = (n) => gl.getAttribLocation(p, n);
+    return { p, pos: at("pos"), nor: at("nor"), fold: at("fold"), rot: un("rot"), at: un("at"), view: un("view"), tint: un("tint"), v: gl.createBuffer(), f: gl.createBuffer() };
+  })();
+  function sendMesh() {
+    gl.bindBuffer(gl.ARRAY_BUFFER, surface.v); gl.bufferData(gl.ARRAY_BUFFER, mesh.v, gl.STATIC_DRAW);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, surface.f); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, mesh.faces, gl.STATIC_DRAW);
+  }
+  function drawSurface(fade) {
+    const g = surface, c = skin.surface;
+    gl.useProgram(g.p); gl.bindBuffer(gl.ARRAY_BUFFER, g.v); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, g.f);
+    for (const [loc, n, off] of [[g.pos, 3, 0], [g.nor, 3, 3], [g.fold, 1, 6]]) { gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, n, gl.FLOAT, false, 28, off * 4); }
+    // the same turn as place(), written as a matrix (column by column)
+    const row = (x, y, z) => { const x1 = x * cosY + z * sinY, z1 = -x * sinY + z * cosY, y2 = y * cosT - z1 * sinT; return [x1 * cosZ - y2 * sinZ, x1 * sinZ + y2 * cosZ, y * sinT + z1 * cosT]; };
+    gl.uniformMatrix3fv(g.rot, false, [...row(1, 0, 0), ...row(0, 1, 0), ...row(0, 0, 1)]);
+    gl.uniform4f(g.at, cx, cy, RAD, FOCAL); gl.uniform2f(g.view, W_, H);
+    gl.uniform4f(g.tint, c[0] / 255, c[1] / 255, c[2] / 255, skin.strength * fade);
+    // first the depth, then only the nearest layer in colour: folds never shine through each other
+    gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LESS); gl.colorMask(false, false, false, false);
+    gl.drawElements(gl.TRIANGLES, mesh.faces.length, gl.UNSIGNED_SHORT, 0);
+    gl.colorMask(true, true, true, true); gl.depthFunc(gl.EQUAL);
+    gl.drawElements(gl.TRIANGLES, mesh.faces.length, gl.UNSIGNED_SHORT, 0);
+    gl.disable(gl.DEPTH_TEST);
+    for (const loc of [g.pos, g.nor, g.fold]) gl.disableVertexAttribArray(loc);
+  }
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   let D = null, L = null, nD = 0, nL = 0;
   function allocate() {
-    D = new Float32Array((PARCELS.length + nodes.length * 2 + 1000 * 2) * 8);
+    D = new Float32Array((nodes.length * 2 + 1000 * 2) * 8);
     L = new Float32Array(edges.length * 12);
   }
   function dot(x, y, r, kind, R, G, B, a) {
     if (nD + 8 > D.length) return;
     D[nD++] = x; D[nD++] = y; D[nD++] = r; D[nD++] = kind; D[nD++] = R / 255; D[nD++] = G / 255; D[nD++] = B / 255; D[nD++] = a;
   }
-  const q = {};
-  function fillParcels() {
-    for (const p of PARCELS) {
-      place(p, q);
-      const fog = 0.25 + 0.55 * clamp((q.depth + 0.7) / 1.4, 0, 1);
-      dot(q.sx, q.sy, RAD * q.scale * (0.038 + (p.parcel % 3) * 0.006), 1, GREY[0], GREY[1], GREY[2], 0.09 * fog);
-    }
-  }
   function fillEdges() {
     nL = 0;
     for (const e of edges) {
       const a = nodes[e.i], b = nodes[e.j], lead = a.act > b.act ? a : b, act = lead.act;
       if (e.long && act < 0.09) continue;
-      const fog = fogOf((a.depth + b.depth) * 0.5), same = a.net === b.net, c = COL[lead.net];
+      const fog = fogOf((a.depth + b.depth) * 0.5) * Math.min(a.face, b.face) * skin.lines, same = a.net === b.net, c = COL[lead.net];
       let t = 0, alpha;
       if (act > 0.05) { t = Math.min(1, act); alpha = (0.044 + e.w * 0.04) * fog + act * 0.16; }
       else alpha = (0.040 + e.w * 0.05) * fog * (same ? 1 : 0.22) * (same && a.parcel === b.parcel ? 1.18 : 1);
       if (e.long) alpha *= e.tract === "commissural" ? 0.22 : 0.34;
-      alpha *= Math.min(1, ((e.long ? 0.16 : 0.24) + act * (e.long ? 0.22 : 0.30)) * dpr);
+      alpha *= Math.min(1, ((e.long ? 0.16 : 0.34) + act * (e.long ? 0.22 : 0.34)) * dpr);
       const R = mix(GREY[0], c[0], t) / 255, G = mix(GREY[1], c[1], t) / 255, B = mix(GREY[2], c[2], t) / 255;
       for (const n of [a, b]) { L[nL++] = n.sx; L[nL++] = n.sy; L[nL++] = R; L[nL++] = G; L[nL++] = B; L[nL++] = alpha; }
     }
   }
   function fillNodes() {
     for (const n of nodes) {
-      const a = n.act, c = COL[n.net], fog = fogOf(n.depth), t = a > 0.05 ? Math.min(1, a) : 0;
+      const a = n.act, c = COL[n.net], fog = fogOf(n.depth) * n.face, t = a > 0.05 ? Math.min(1, a) : 0;
       const R = mix(GREY[0], c[0], t), G = mix(GREY[1], c[1], t), B = mix(GREY[2], c[2], t), r = n.size * n.scale * 1.25 * (1 + a * 0.7);
       if (a > 0.05) dot(n.sx, n.sy, r * 3.4, 0, R, G, B, a * 0.075 * fog);
       else if (n.parcel % 7 === 0) dot(n.sx, n.sy, r * 1.9, 2, R, G, B, 0.03 * fog);
@@ -485,7 +549,7 @@ const BrainField = (() => {
     for (const p of nodeFlashes) {
       const n = nodes[p.i];
       if (!n || p.t < 0) continue;
-      const life = 1 - p.t, fog = fogOf(n.depth), c = p.c;
+      const life = 1 - p.t, fog = fogOf(n.depth) * n.face, c = COL[n.net];
       dot(n.sx, n.sy, (n.size * n.scale + p.r) * (0.82 + p.t * 1.9) * (1 + Math.sin(p.t * 14 + p.phase) * 0.12), 0, c[0], c[1], c[2], 0.20 * life * fog);
       dot(n.sx, n.sy, Math.max(0.75, n.size * n.scale * 1.7), 0, c[0], c[1], c[2], 0.96 * life * fog);
     }
@@ -509,19 +573,20 @@ const BrainField = (() => {
     const el = t - startTime, k = clamp((t - (last || t)) / 28, 0.2, 3);
     last = t;
     turn(t);
-    for (const n of nodes) place(n, n);
+    for (const n of nodes) { place(n, n); n.face = facing(n); }
     if (!reduceMotion) { spontaneous(t); processPending(t); }
     updateActivation(t, k);
     const intro = el < 1300 && !reduceMotion ? el / 1300 : 1;
     const fade = intro * clamp(1 - (scrollY / (H * 1.3)) * 0.45, 0.55, 1);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    nD = 0; fillParcels(); send(dots, D, nD, 8, gl.POINTS, fade);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    drawSurface(fade);
     fillEdges(); send(lines, L, nL, 6, gl.LINES, fade);
     nD = 0; fillNodes(); fillFlashes(k); send(dots, D, nD, 8, gl.POINTS, fade);
     if (!reduceMotion) raf = requestAnimationFrame(frame);
   }
 
   function igniteAt(x, y) {
+    if (!nodes.length) return;
     let best = Infinity, bn = null;
     for (const n of nodes) { const d = (n.sx - x) ** 2 + (n.sy - y) ** 2; if (d < best) { best = d; bn = n; } }
     if (bn) activate(bn.net, bn, 1.1, performance.now());
@@ -560,7 +625,9 @@ const BrainField = (() => {
     });
   }
 
-  function start() {
+  async function start() {
+    try { mesh = readMesh(await (await fetch("assets/brain.bin?v=1")).arrayBuffer()); } catch { return; }
+    sendMesh();
     resize();
     let wait = 0;
     window.addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { resize(); if (reduceMotion) frame(performance.now()); }, 120); });
@@ -573,5 +640,9 @@ const BrainField = (() => {
     window.addEventListener("scroll", () => { scrollY = window.scrollY; }, { passive: true });
     raf = requestAnimationFrame(frame);
   }
-  return { start, ignite: (x, y) => igniteAt(x, y) };
+  function theme(name) {
+    skin = THEMES[name] || THEMES.dark; GREY = skin.grey; COL = skin.nets;
+    if (reduceMotion && mesh) frame(performance.now());
+  }
+  return { start, theme, ignite: (x, y) => igniteAt(x, y) };
 })();

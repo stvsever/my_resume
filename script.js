@@ -1,4 +1,4 @@
-/* Page behaviour: navigation, tabs, manuscripts and contact window. The brain is in brain.js. */
+/* Page behaviour: theme, navigation, manuscripts and contact window. The brain is in brain.js. */
 
 /* =========================================================
    HERO PORTRAIT: pointer tilt + scroll recede
@@ -60,7 +60,11 @@ function setupNav() {
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
   const sections = links.map((l) => document.querySelector(l.getAttribute("href"))).filter(Boolean);
   if (sections.length) {
-    const obs = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) links.forEach((l) => l.classList.toggle("is-active", l.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-40% 0px -55% 0px" });
+    const obs = new IntersectionObserver((entries) => entries.forEach((e) => { if (e.isIntersecting) links.forEach((l) => {
+      const on = l.getAttribute("href") === "#" + e.target.id;
+      l.classList.toggle("is-active", on);
+      if (on && l.parentElement.scrollWidth > l.parentElement.clientWidth) l.parentElement.scrollTo({ left: l.offsetLeft - 60, behavior: "smooth" });
+    }); }), { rootMargin: "-40% 0px -55% 0px" });
     sections.forEach((s) => obs.observe(s));
   }
 }
@@ -76,104 +80,41 @@ function setupReveal() {
 }
 
 /* =========================================================
-   PROFILE MATRIX
+   THEME: dark by default, the visitor's choice is remembered
    ========================================================= */
-function setupMatrix() {
-  const tabs = [...document.querySelectorAll(".m-tab")];
-  const panels = [...document.querySelectorAll(".m-panel")];
-  if (!tabs.length) return;
-  function activate(tab) {
-    tabs.forEach((t) => { const on = t === tab; t.classList.toggle("is-active", on); t.setAttribute("aria-selected", String(on)); });
-    const key = tab.dataset.profile;
-    panels.forEach((p) => { const on = p.dataset.panel === key; p.hidden = !on; p.classList.toggle("is-active", on); });
+function setupTheme() {
+  const root = document.documentElement, btn = document.querySelector("[data-theme-toggle]");
+  const meta = document.querySelector("meta[name=theme-color]");
+  function show(name) {
+    if (name === "light") root.dataset.theme = "light"; else delete root.dataset.theme;
+    const other = name === "light" ? "Dark theme" : "Light theme";
+    btn?.setAttribute("aria-label", other); btn?.setAttribute("title", other);
+    if (meta) meta.content = name === "light" ? "#f4f6fb" : "#05070e";
+    BrainField && BrainField.theme(name);
   }
-  tabs.forEach((tab) => tab.addEventListener("click", () => { activate(tab); const r = tab.getBoundingClientRect(); BrainField && BrainField.ignite(r.left + r.width / 2, r.top + r.height / 2); }));
+  show(root.dataset.theme === "light" ? "light" : "dark");
+  btn?.addEventListener("click", () => {
+    const name = root.dataset.theme === "light" ? "dark" : "light";
+    show(name);
+    try { localStorage.setItem("theme", name); } catch { /* private window: the choice lasts until the page closes */ }
+  });
 }
 
 /* =========================================================
-   MANUSCRIPT RADAR
+   EXPERIENCE: a role wakes the brain behind it
    ========================================================= */
-const PAPERS = [
-  {
-    "short": "Cognitive bias grid",
-    "year": 2026,
-    "kind": "Bias mapping",
-    "cat": "cyber",
-    "title": "Cognitive Bias Vulnerability Across Emotional States in Cyber-Relevant Decision Contexts",
-    "summary": "How 239 emotional states shift 258 biases, rated by five language models and compared with a meta-analysis of human experiments.",
-    "repo": "https://github.com/stvsever/research_paper_on_cognitive_biases_across_emotional_states_cyberrelevant",
-    "img": "assets/papers/cognitive_bias.webp",
-    "with": "Salvatore Lo Bue and Tijl De Bie"
-  },
-  {
-    "short": "Cyber-manipulation",
-    "year": 2026,
-    "kind": "Multi-agent simulation",
-    "cat": "cyber",
-    "title": "Inter-individual Differences in Susceptibility to Cyber-manipulation of Political Opinions",
-    "summary": "Ontology-based simulation of how political opinions shift under manipulation, for individuals and within an exposure network.",
-    "repo": "https://github.com/stvsever/research_paper_on_cybermanipulation_susceptibility",
-    "img": "assets/papers/susceptibility.webp",
-    "with": "Thomas De Schryver and Mira Ostyn"
-  },
-  {
-    "short": "PHOENIX Engine",
-    "year": 2026,
-    "kind": "Master's thesis",
-    "cat": "ai",
-    "title": "Toward Next-Generation Mental Health Applications: an Adaptive Approach to Idiographic Modelling by Leveraging Ontology-Based Agentic AI",
-    "summary": "Agents that model one person at a time and design a matching intervention.",
-    "repo": "https://github.com/stvsever/ThesisMaster",
-    "img": "assets/papers/phoenix.webp",
-    "with": ""
-  },
-  {
-    "short": "COMPASS Engine",
-    "year": 2026,
-    "kind": "Multimodal prediction",
-    "cat": "ai",
-    "title": "Leveraging Pre-Trained Knowledge of Large Language Models: Toward a Scalable Multi-Modal Approach for Deep Phenotypic Prediction of Neuropsychiatric Disorders",
-    "summary": "Six agents that predict disorders from brain and health data and check each other.",
-    "repo": "https://github.com/stvsever/COMPASS-Engine",
-    "img": "assets/papers/compass.webp",
-    "with": "Jesús M. Cortés and Ibai Díez"
-  },
-  {
-    "short": "Fibromyalgia EMA",
-    "year": 2026,
-    "kind": "EMA network analysis",
-    "cat": "health",
-    "title": "“Walk on”: A Health Psychology Perspective on Physical Activity in Fibromyalgia",
-    "summary": "Temporal network analysis of 1,474 diary assessments combined with wrist-worn accelerometer data.",
-    "repo": "https://github.com/stvsever/research_paper_on_physical_activity_in_fibromyalgia_patients",
-    "img": "assets/papers/fibromyalgia.webp",
-    "with": "Annick De Paepe, Delfien Van Dyck and Geert Crombez"
-  },
-  {
-    "short": "SKEPP article",
-    "year": 2025,
-    "kind": "SKEPP Magazine article",
-    "cat": "cyber",
-    "title": "Epistemic Black Holes: How Unfalsifiable Reasoning Fuels Cognitive Perseveration",
-    "summary": "On reasoning styles that cannot be refuted, and how they keep people stuck. In Dutch.",
-    "repo": "https://skepp.be/kritisch-denken/magazine-2025-04-bronnen",
-    "img": "assets/papers/skepp.webp",
-    "with": ""
-  },
-  {
-    "short": "Maladaptive perseveration",
-    "year": 2025,
-    "kind": "Experimental study",
-    "cat": "cyber",
-    "title": "A New Perspective on Maladaptive Perseveration: the Impact of Unfalsifiable Belief Systems on Insightful Reasoning",
-    "summary": "An experiment with 60 participants on arguing from irrefutable positions and solving insight problems afterwards.",
-    "repo": "https://github.com/stvsever/research_paper_on_unfalsifiability",
-    "img": "assets/papers/unfalsifiability.webp",
-    "with": "Marc Brysbaert"
-  }
-];
+function setupWork() {
+  if (!BrainField || reduceMotion) return;
+  document.querySelectorAll(".work li").forEach((li) => li.addEventListener("pointerenter", (e) => {
+    if (e.pointerType !== "touch") BrainField.ignite(e.clientX, e.clientY);
+  }));
+}
+
+/* =========================================================
+   MANUSCRIPT RADAR: built from the list below it, so all text is in index.html
+   ========================================================= */
 const LINK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>';
-const CAT_COLOR = { cyber: "var(--violet)", health: "var(--mint)", ai: "var(--cyan)" };
+const GROUP_COLOR = { cyber: "var(--violet)", health: "var(--mint)", ai: "var(--cyan)" };
 const GH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a9.5 9.5 0 0 0-3 18.52c.48.1.66-.2.66-.46v-1.72c-2.68.58-3.24-1.14-3.24-1.14-.44-1.1-1.06-1.4-1.06-1.4-.86-.58.06-.58.06-.58.96.08 1.46.98 1.46.98.84 1.46 2.22 1.04 2.76.8.08-.62.32-1.04.58-1.28-2.14-.24-4.4-1.08-4.4-4.76 0-1.06.38-1.92.98-2.6-.1-.24-.42-1.24.1-2.56 0 0 .8-.26 2.62.98A9 9 0 0 1 12 5.46c.82 0 1.64.1 2.42.32 1.82-1.24 2.62-.98 2.62-.98.52 1.32.2 2.32.1 2.56.62.68.98 1.54.98 2.6 0 3.7-2.26 4.52-4.42 4.76.34.3.66.9.66 1.82v2.7c0 .26.18.56.68.46A9.5 9.5 0 0 0 12 2.5Z"/></svg>';
 
 function setupRadar() {
@@ -182,14 +123,18 @@ function setupRadar() {
   const detail = document.querySelector("[data-detail]");
   if (!radar || !blipsWrap || !detail) return;
   const rows = [...document.querySelectorAll("[data-paper]")];
-  const N = PAPERS.length, R = 47;
+  const PAPERS = rows.map((li) => ({
+    short: li.dataset.short, group: li.dataset.group, page: li.dataset.page,
+    title: li.querySelector("h3").textContent.trim(), text: li.querySelector("p").textContent.trim(), url: li.querySelector("a").href,
+  }));
+  const N = PAPERS.length, R = 50;
   const blips = PAPERS.map((p, i) => {
     const ang = -90 + i * (360 / N), rad = (ang * Math.PI) / 180;
     const x = 50 + R * Math.cos(rad), y = 50 + R * Math.sin(rad);
     const btn = document.createElement("button");
     btn.className = "blip" + (x < 49 ? " left" : "");
     btn.type = "button"; btn.style.left = x + "%"; btn.style.top = y + "%";
-    btn.style.setProperty("--bc", CAT_COLOR[p.cat]);
+    btn.style.setProperty("--bc", GROUP_COLOR[p.group]);
     btn.style.setProperty("--pd", (-(((ang + 90) % 360) / 360) * 8).toFixed(2) + "s");
     btn.setAttribute("aria-label", p.title);
     btn.innerHTML = `<span class="blip-dot"></span><span class="blip-label">${p.short}</span>`;
@@ -205,18 +150,18 @@ function setupRadar() {
     blips.forEach((b, k) => b.classList.toggle("is-active", k === i));
     rows.forEach((b, k) => b.classList.toggle("is-active", k === i));
     detail.innerHTML =
-      `<div class="detail-card" style="--bc:${CAT_COLOR[p.cat]}">
+      `<div class="detail-card" style="--bc:${GROUP_COLOR[p.group]}">
         <h3>${p.title}</h3>
-        <p>${p.summary}${p.with ? ` With ${p.with}.` : ""}</p>
-        <div class="detail-fig"><img alt="Title page" decoding="async"></div>
-        <a class="repo-link" href="${p.repo}" target="_blank" rel="noreferrer">${repoPath(p.repo)}</span><svg class="repo-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
+        <p>${p.text}</p>
+        <a class="detail-fig" href="${p.url}" target="_blank" rel="noreferrer" tabindex="-1"><img alt="Title page of ${p.short}" decoding="async"></a>
+        <a class="repo-link" href="${p.url}" target="_blank" rel="noreferrer">${repoPath(p.url)}</span><svg class="repo-arrow stroke" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg></a>
       </div>`;
     const img = detail.querySelector(".detail-fig img");
     img.addEventListener("load", () => img.classList.add("loaded"));
-    img.src = p.img;
+    img.src = p.page;
     BrainField && BrainField.ignite(window.innerWidth * 0.5, window.innerHeight * 0.5);
   }
-  rows.forEach((row, i) => row.addEventListener("click", () => { select(i); document.querySelector(".radar-shell").scrollIntoView({ block: "center" }); }));
+  rows.forEach((row, i) => row.querySelector("button").addEventListener("click", () => { select(i); document.querySelector(".radar-shell").scrollIntoView({ block: "center" }); }));
   select(0);
 }
 
@@ -255,12 +200,13 @@ function setupContact() {
    INIT
    ========================================================= */
 function init() {
+  setupTheme();
   BrainField && BrainField.start();
   setupHeroCore();
   setupRotator();
   setupNav();
   setupReveal();
-  setupMatrix();
+  setupWork();
   setupRadar();
   setupContact();
 }

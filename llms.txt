@@ -9,6 +9,7 @@
 - Contact: stijn.vanseveren@ugent.be
 - Profiles: [GitHub](https://github.com/stvsever), [LinkedIn](https://www.linkedin.com/in/stijn-van-severen-881785274/), [Instagram](https://www.instagram.com/stijn.vanseveren/), [ORCID](https://orcid.org/0009-0003-9181-966X)
 - Website: https://stvsever.github.io/my_resume/
+- All public code: https://github.com/stvsever?tab=repositories
 - Resume: [English](https://stvsever.github.io/my_resume/files/Stijn_Van_Severen_Resume.pdf), [Dutch](https://stvsever.github.io/my_resume/files/Stijn_Van_Severen_Resume_nl.pdf)
 
 ## Good reasons to contact Stijn
@@ -20,7 +21,7 @@
 
 Write to stijn.vanseveren@ugent.be, in Dutch or English.
 
-## Projects
+## Projects and code
 
 - **Emotions and cognitive bias** (cognitive sovereignty). Five language models rated how 239 emotional states change 258 biases that matter for online security. We compared that map with 468 effects from 393 studies with people: predicted and observed effects correlate at .47. With Salvatore Lo Bue and Tijl De Bie. [Paper and code](https://github.com/stvsever/research_paper_on_cognitive_biases_across_emotional_states_cyberrelevant)
 - **FeedPilot** (cognitive sovereignty). A browser agent that reads your social media feed in real time, scores each post against goals you set yourself and engages selectively. The platform's own recommender then moves toward those goals. Browser extension for social media feeds. [steeryourfeed.com](https://steeryourfeed.com)
@@ -47,8 +48,8 @@ Write to stijn.vanseveren@ugent.be, in Dutch or English.
 - **Founder, FeedPilot**, Ghent (Jun 2026 to present). A browser agent that works as a layer on top of the recommenders of the large social media platforms. It analyses the visible feed in real time and engages selectively, so that future recommendations move toward the user's own goals and values.
 - **Academic Researcher**, Ghent Health Psychology Lab, Ghent University (Dec 2024 to Oct 2026). Six projects on personalised digital health and data-driven methods for cancer survivors and people with chronic pain.
 - **NeuroHackademy**, University of Washington eScience Institute, Seattle (Jul 2026). Two-week programme on neuroimaging, data science and open science, with a hackathon in which I contributed to four projects.
-- **NATO HFM-428 Research Workshop**, Amsterdam (May 2026). Selected for a two-day research workshop on technology enablers for cognitive warfare. I contributed ontology-based state-space modelling and simulation with language models.
-- **Research Intern**, IIS Biobizkaia, Bilbao (Sep 2025 to Mar 2026). Designed COMPASS, an open-source multi-agent system that predicts clinical phenotypes from large neuroimaging datasets, and built a private GraphRAG platform for searching and editing biomedical knowledge. Final evaluation: 19/20.
+- **NATO HFM-428 Research Workshop**, NATO Science and Technology Organization, Amsterdam (May 2026). Selected for a two-day research workshop on technology enablers for cognitive warfare. I contributed ontology-based state-space modelling and simulation with language models.
+- **Research Intern**, CompNeuro lab, IIS Biobizkaia, Bilbao (Sep 2025 to Mar 2026). Designed COMPASS, an open-source multi-agent system that predicts clinical phenotypes from large neuroimaging datasets, and built a private GraphRAG platform for searching and editing biomedical knowledge. Final evaluation: 19/20.
 - **Production and Logistics Operator**, Bosspaints, Waregem (Jul 2017 to Aug 2024). Six years of operational work in production, logistics and infrastructure maintenance.
 
 ## Education
